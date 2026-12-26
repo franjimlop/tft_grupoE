@@ -1,4 +1,4 @@
-// Actualizado el 15/12/2026 a las 11:41
+// Actualizado el 26/12/2026 a las 11:36
 package tft;
 
 import java.util.Scanner;
@@ -12,10 +12,7 @@ public class TFT
         mostrarMenu(input);
         input.close();
     }
-    
-    // =========================================================================
-    // CLASES CREADAS
-    // =========================================================================
+
     // Clase Objeto 
     public static class Objeto implements Serializable {
         String nombre;
@@ -36,9 +33,7 @@ public class TFT
         Objeto[] objetos;
     }
     
-    // =========================================================================
-    // HERRAMIENTAS REUTILIZABLES (HELPERS)
-    // =========================================================================
+    // Helpers
 
     // Lee un número entero validando el tipo de dato y que esté dentro del rango [min, max]
     public static int leerEnteroEnRango(Scanner input, int min, int max, String prompt)
@@ -168,13 +163,7 @@ public class TFT
         System.out.println("+----+------------+-----------+");
     }
     
-    
-    
-    
-    
-    // =========================================================================
-    // MENÚ PRINCIPAL
-    // =========================================================================
+    // Menú principal
 
     // Muestra por consola las 15 opciones disponibles del menú de Teamfight Tactics
     public static void opcionesMenu()
@@ -253,13 +242,7 @@ public class TFT
         } while (opcion != OPCION_SALIR);
     }
     
-    
-    
-    
-    
-    // =========================================================================
-    // MÉTODOS DE LAS OPCIONES DEL MENÚ
-    // =========================================================================
+    // Métodos de las opciones del menú
 
     // --- Opción 1: Crea un nuevo campeón y lo añade al equipo elegido ---
     public static int[] generarCampeon(Scanner input, Campeon[] equipoRojo, Campeon[] equipoAzul, int topeRojo, int topeAzul)
@@ -375,11 +358,6 @@ public class TFT
         return new String[]{nombre, rol};
     }
     
-    
-    
-    
-    
-    
     // --- Opción 2: Sube de nivel a un campeón seleccionado multiplicando sus stats por 1.2 ---
     public static void subirNivelCampeon(Scanner input, Campeon[] equipoRojo, Campeon[] equipoAzul, int topeRojo, int topeAzul)
     {
@@ -435,11 +413,6 @@ public class TFT
         campeon.nivel++;
     }
     
-    
-    
-    
-    
-    
     // --- Opción 3: Permite editar los atributos de un campeón existente sin restricciones de rango ---
     public static void modificarCampeon(Scanner input, Campeon[] equipoRojo, Campeon[] equipoAzul, int topeRojo, int topeAzul)
     {
@@ -484,11 +457,6 @@ public class TFT
         System.out.println("\n=== CAMPEON MODIFICADO CON EXITO ===");
         mostrarFichaCampeon(equipo[campeonElegido]);
     }
-    
-    
-    
-    
-    
     
     // --- Opción 4: Busca un campeón por nombre dentro de un equipo y muestra su posición y datos ---
     public static void buscarCampeon(Scanner input, Campeon[] equipoRojo, Campeon[] equipoAzul, int topeRojo, int topeAzul)
@@ -535,11 +503,6 @@ public class TFT
         }
     }
     
-    
-    
-    
-    
-    
     // --- Opción 5: Elimina a un campeón seleccionado de su equipo ---
     public static int[] eliminarCampeon(Scanner input, Campeon[] equipoRojo, Campeon[] equipoAzul, int topeRojo, int topeAzul)
     {
@@ -581,35 +544,6 @@ public class TFT
         return tope - 1;
     }
     
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     // --- Opción 6: Asigna un nuevo objeto (máx. 3) con calidad aleatoria ordenado alfabéticamente ---
     public static void equiparObjeto(Scanner input)
     {
@@ -635,21 +569,140 @@ public class TFT
     }
 
     // --- Opción 10: Vacía por completo ambos equipos eliminando campeones y objetos ---
-    public static void reiniciarEquipos(Scanner input)
+    public static int [] reiniciarEquipos(Scanner input, Campeon[] equipoRojo, Campeon[] equipoAzul, int topeRojo, int topeAzul)
     {
         imprimirCabecera("               REINICIAR EQUIPOS                 ");
+        final int EQUIPO_ROJO = 1;
+        final int EQUIPO_AZUL = 2;
+        int [] topes = new int [2];
+        int equipoSeleccionado = opcionesSeleccionDeEquipos(input);
+
+        if (equipoSeleccionado == EQUIPO_ROJO)
+        {
+            for(int i=0;i<topeRojo;i++){
+                equipoRojo [i] = null;
+            }
+            topeRojo=0;
+            System.out.println("HAS ELIMINADO EL EQUIPO ROJO");
+            topes [0]=topeRojo;            
+        }
+        else if (equipoSeleccionado == EQUIPO_AZUL)
+        {
+            for(int i=0;i<topeAzul;i++){
+                equipoAzul [i] = null;
+            }
+            topeAzul=0;
+            System.out.println("HAS ELIMINADO EL EQUIPO AZUL");
+            topes [1]=topeAzul;
+        }
+        
+        return topes;
     }
 
     // --- Opción 11: Guarda los datos de ambos equipos en los ficheros binarios equipo_rojo.dat y equipo_azul.dat ---
-    public static void guardarEquiposBinario(Scanner input)
+    public static void guardarEquiposBinario(Scanner  input, Campeon[] equipoRojo, Campeon[] equipoAzul)
     {
         imprimirCabecera("          GUARDAR EQUIPOS EN BINARIO             ");
-    }
+        final int EQUIPO_ROJO = 1;
+        final int EQUIPO_AZUL = 2;
 
+        int equipoSeleccionado = opcionesSeleccionDeEquipos(input);
+
+        if (equipoSeleccionado == EQUIPO_ROJO)
+        {            
+            try{
+                FileOutputStream out = new FileOutputStream("equipo_rojo.dat");
+                ObjectOutputStream so = new ObjectOutputStream(out);
+                    for(int i=0;i<equipoRojo.length;i++){
+                        so.writeObject(equipoRojo[i]);
+                    }
+                so.close();
+            
+            } catch (IOException exc){
+                System.out.println("Alguna excepcion");                      
+            }
+            System.out.println("Equipo Rojo guardado correctamente");
+        }
+        else if (equipoSeleccionado == EQUIPO_AZUL)
+        {
+            try{
+                FileOutputStream out = new FileOutputStream("equipo_azul.dat");
+                ObjectOutputStream so = new ObjectOutputStream(out);
+                    for(int i=0;i<equipoAzul.length;i++){
+                        so.writeObject(equipoAzul[i]);
+                    }
+                so.close();
+            
+            } catch (IOException exc){
+                System.out.println("Alguna excepcion");                      
+            }
+            System.out.println("Equipo Azul guardado correctamente");
+        }
+    }
+    
     // --- Opción 12: Carga los datos de ambos equipos desde equipo_rojo.dat y equipo_azul.dat ---
-    public static void cargarEquiposBinario(Scanner input)
+    public static int [] cargarEquiposBinario(Scanner input, Campeon[] equipoRojo, Campeon[] equipoAzul, int topeRojo, int topeAzul)
     {
         imprimirCabecera("          CARGAR EQUIPOS DESDE BINARIO           ");
+        final int EQUIPO_ROJO = 1;
+        final int EQUIPO_AZUL = 2;
+        int [] topes = {topeRojo, topeAzul};
+        int equipoSeleccionado = opcionesSeleccionDeEquipos(input);
+
+        if (equipoSeleccionado == EQUIPO_ROJO)
+        {
+            try{
+                FileInputStream in = new FileInputStream("equipo_rojo.dat");
+                ObjectInputStream rea = new ObjectInputStream(in);
+                Campeon c;                
+                int nuevoTopeRojo = 0;
+                c = (Campeon) rea.readObject();                      
+                   while(c != null && nuevoTopeRojo < equipoRojo.length){
+                       equipoRojo[nuevoTopeRojo]=c;
+                       nuevoTopeRojo++;
+                       c = (Campeon) rea.readObject();
+                   }
+                   rea.close();
+                   topes[0]=nuevoTopeRojo;
+                   System.out.println("Equipo Rojo cargado correctamente");
+
+
+            }catch (FileNotFoundException e){
+                System.out.println("Fichero no encontrado");
+            }catch (IOException exc){
+                System.out.println("Fichero bien leido");
+            }catch (ClassNotFoundException c){
+                System.out.println("Error de casting");
+            }
+        }
+        else if (equipoSeleccionado == EQUIPO_AZUL)
+        {
+            try{
+                FileInputStream in = new FileInputStream("equipo_azul.dat");
+                ObjectInputStream rea = new ObjectInputStream(in);
+                Campeon
+                        c;
+                int nuevoTopeAzul = 0;
+                c = (Campeon) rea.readObject();                      
+                   while(c != null && nuevoTopeAzul < equipoAzul.length){
+                       equipoAzul[nuevoTopeAzul]=c;
+                       nuevoTopeAzul++;
+                       c = (Campeon) rea.readObject();
+                   }
+                   rea.close();
+                   topes[1]=nuevoTopeAzul;
+                   System.out.println("Equipo Azul cargado correctamente");
+
+
+            }catch (FileNotFoundException e){
+                System.out.println("Fichero no encontrado");
+            }catch (IOException exc){
+                System.out.println("Fichero bien leido");
+            }catch (ClassNotFoundException c){
+                System.out.println("Error de casting");
+            }
+        }
+        return topes;
     }
 
     // --- Opción 13: Exporta únicamente los nombres de los campeones de ambos equipos a nombres_campeones.txt ---
