@@ -231,9 +231,25 @@ public class TFT
                 case 7 -> eliminarObjeto(input);
                 case 8 -> mostrarEquipos(input);
                 case 9 -> empezarCombate(input);
-                case 10 -> reiniciarEquipos(input);
-                case 11 -> guardarEquiposBinario(input);
-                case 12 -> cargarEquiposBinario(input);
+                case 10 -> 
+                {                
+                    if(reiniciarEquipos(input, equipoRojo, equipoAzul, topeRojo, topeAzul)[0]==0){
+                        topeRojo=0;
+                    }else if(reiniciarEquipos(input, equipoRojo, equipoAzul, topeRojo, topeAzul)[1]==0){
+                        topeAzul=0;
+                    }
+                    
+                }
+                case 11 -> 
+                {
+                    guardarEquiposBinario(input, equipoRojo, equipoAzul);
+                }
+                case 12 -> 
+                {
+                    int [] topes = cargarEquiposBinario(input, equipoRojo, equipoAzul, topeRojo, topeAzul); 
+                    topeRojo=topes[0];
+                    topeAzul=topes[1];
+                }
                 case 13 -> guardarNombresTexto(input);
                 case 14 -> mostrarNombresTexto(input);
                 case 15 -> System.out.println("Saliendo del juego. ¡Hasta la proxima, invocador!");
