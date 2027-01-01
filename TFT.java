@@ -1,4 +1,4 @@
-// Actualizado el 26/12/2026 a las 11:36
+// Actualizado el 01/01/2027 a las 18:07
 package tft;
 
 import java.util.Scanner;
@@ -560,33 +560,90 @@ public class TFT
         return tope - 1;
     }
     
-    // --- Opción 6: Asigna un nuevo objeto (máx. 3) con calidad aleatoria ordenado alfabéticamente ---
-    public static void equiparObjeto(Scanner input)
-    {
-        imprimirCabecera("                 EQUIPAR OBJETO                  ");
+    // Apartado 6. Equipar objeto
+    public static void equiparObjeto(Scanner input, Campeon[] equipoRojo, Campeon[] equipoAzul, int topeRojo, int topeAzul) {
+        imprimirCabecera("Equipar objeto");
+
+        int elegido = opcionesSeleccionDeEquipos(input);
+        Campeon[] equipo = equipoRojo;
+        int tope = topeRojo;
+
+        if (elegido == 2) {
+            equipo = equipoAzul;
+            tope = topeAzul;
+        }
+
+        if (tope == 0) {
+            System.out.println("No hay campeones en este equipo.");
+            return;
+        }
+
+        int posicionCampeon = opcionesSeleccionDeCampeon(input, equipo, tope);
+        Campeon campeon = equipo[posicionCampeon];
+
+        if (campeon.cantidadObjetos >= campeon.objetos.length) {
+            System.out.println("El campeon ya tiene tres objetos.");
+            return;
+        }
+
+        Objeto objeto = new Objeto();
+        do {
+            System.out.print("Nombre del objeto: ");
+            objeto.nombre = input.nextLine().trim();
+        } while (objeto.nombre.isEmpty());
+
+        int tirada = numeroAleatorioEnRango(1, 100);
+        objeto.dañoBase = 50;
+
+        if (tirada <= 15) {
+            objeto.calidad = "Horrible";
+            objeto.dañoBase -= 20;
+        }
+        else if (tirada <= 35) {
+            objeto.calidad = "Mala";
+            objeto.dañoBase -= 10;
+        }
+        else if (tirada <= 65) {
+            objeto.calidad = "Normal";
+        }
+        else if (tirada <= 85) {
+            objeto.calidad = "Buena";
+            objeto.dañoBase += 10;
+        }
+        else {
+            objeto.calidad = "Extraordinaria";
+            objeto.dañoBase += 20;
+        }
+
+        // Coloca el objeto por orden alfabetico
+        int posicion = campeon.cantidadObjetos;
+        while (posicion > 0 && campeon.objetos[posicion - 1].nombre.compareToIgnoreCase(objeto.nombre) > 0) {
+            campeon.objetos[posicion] = campeon.objetos[posicion - 1];
+            posicion--;
+        }
+
+        campeon.objetos[posicion] = objeto;
+        campeon.cantidadObjetos++;
+        System.out.println("Objeto equipado: " + objeto.nombre + " | " + objeto.calidad);
     }
 
     // --- Opción 7: Elimina un objeto equipado de un campeón indicando equipo, ID y nombre del objeto ---
-    public static void eliminarObjeto(Scanner input)
-    {
+    public static void eliminarObjeto(Scanner input) {
         imprimirCabecera("                ELIMINAR OBJETO                  ");
     }
 
     // --- Opción 8: Muestra por pantalla todos los campeones y objetos de los equipos Rojo y Azul ---
-    public static void mostrarEquipos(Scanner input)
-    {
+    public static void mostrarEquipos(Scanner input) {
         imprimirCabecera("                MOSTRAR EQUIPOS                  ");
     }
 
     // --- Opción 9: Ejecuta el combate por turnos entre ambos equipos hasta que uno se quede sin campeones ---
-    public static void empezarCombate(Scanner input)
-    {
+    public static void empezarCombate(Scanner input) {
         imprimirCabecera("                EMPEZAR COMBATE                  ");
     }
 
     // --- Opción 10: Vacía por completo ambos equipos eliminando campeones y objetos ---
-    public static int [] reiniciarEquipos(Scanner input, Campeon[] equipoRojo, Campeon[] equipoAzul, int topeRojo, int topeAzul)
-    {
+    public static int [] reiniciarEquipos(Scanner input, Campeon[] equipoRojo, Campeon[] equipoAzul, int topeRojo, int topeAzul) {
         imprimirCabecera("               REINICIAR EQUIPOS                 ");
         final int EQUIPO_ROJO = 1;
         final int EQUIPO_AZUL = 2;
@@ -616,8 +673,7 @@ public class TFT
     }
 
     // --- Opción 11: Guarda los datos de ambos equipos en los ficheros binarios equipo_rojo.dat y equipo_azul.dat ---
-    public static void guardarEquiposBinario(Scanner  input, Campeon[] equipoRojo, Campeon[] equipoAzul)
-    {
+    public static void guardarEquiposBinario(Scanner  input, Campeon[] equipoRojo, Campeon[] equipoAzul) {
         imprimirCabecera("          GUARDAR EQUIPOS EN BINARIO             ");
         final int EQUIPO_ROJO = 1;
         final int EQUIPO_AZUL = 2;
@@ -721,15 +777,31 @@ public class TFT
         return topes;
     }
 
-    // --- Opción 13: Exporta únicamente los nombres de los campeones de ambos equipos a nombres_campeones.txt ---
-    public static void guardarNombresTexto(Scanner input)
-    {
-        imprimirCabecera("          GUARDAR NOMBRES EN TEXTO               ");
+    // Apartado 13. Guardar los nombres de los dos equipos
+    public static void guardarNombresTexto(Campeon[] equipoRojo, Campeon[] equipoAzul, int topeRojo, int topeAzul) {
+        imprimirCabecera("Guardar nombres en texto");
+
+        try (BufferedWriter archivo = new BufferedWriter(new FileWriter("nombres_campeones.txt"))) {
+            for (int i = 0; i < topeRojo; i++) {
+                archivo.write(equipoRojo[i].nombre);
+                archivo.newLine();
+            }
+
+            for (int i = 0; i < topeAzul; i++) {
+                archivo.write(equipoAzul[i].nombre);
+                archivo.newLine();
+            }
+        }
+        catch (IOException e) {
+            System.out.println("Error al guardar los nombres.");
+            return;
+        }
+
+        System.out.println("Nombres guardados.");
     }
 
     // --- Opción 14: Lee y muestra por consola los nombres almacenados en nombres_campeones.txt ---
-    public static void mostrarNombresTexto(Scanner input)
-    {
+    public static void mostrarNombresTexto(Scanner input) {
         imprimirCabecera("          MOSTRAR NOMBRES DESDE TEXTO            ");
     }
 }
